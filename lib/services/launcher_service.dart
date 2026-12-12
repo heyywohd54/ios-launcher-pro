@@ -25,11 +25,18 @@ class LauncherService {
   }
 
   Future loadInstalledApps() async {
-    return FlutterDeviceApps.listApps(includeSystemApps: true, includeAppIcons: true);
+    try {
+      return await FlutterDeviceApps.listApps();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future openInstalledApp(String packageName) async {
-    await FlutterDeviceApps.openApp(packageName);
+    if (packageName.isEmpty) return;
+    try {
+      await FlutterDeviceApps.openApp(packageName);
+    } catch (_) {}
   }
 
   Future authenticateBiometric() async {
@@ -58,7 +65,7 @@ class LauncherService {
 
   Future getBrightness() async {
     try {
-      return await ScreenBrightness.instance.system.current;
+      return await ScreenBrightness.instance.system;
     } catch (_) {
       return 0.7;
     }
@@ -66,7 +73,7 @@ class LauncherService {
 
   Future setBrightness(double value) async {
     try {
-      await ScreenBrightness.instance.setSystemScreenBrightness(value.clamp(0.0, 1.0));
+      await ScreenBrightness.instance.setScreenBrightness(value.clamp(0.0, 1.0));
     } catch (_) {}
   }
 
