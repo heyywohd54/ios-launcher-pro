@@ -7,9 +7,9 @@ import 'package:screen_brightness/screen_brightness.dart';
 
 class LauncherService {
   final LocalAuthentication _localAuth = LocalAuthentication();
-  double _cachedVolume = 0.6;
+  double _cachedVolume = 0.4;
 
-  static const List<Permission> orderedPermissions = [
+  static final List orderedPermissions = [
     Permission.storage,
     Permission.photos,
     Permission.phone,
@@ -19,20 +19,20 @@ class LauncherService {
     Permission.notification,
   ];
 
-  Future<bool> requestSinglePermission(Permission permission) async {
+  Future requestSinglePermission(Permission permission) async {
     final status = await permission.request();
     return status.isGranted || status.isLimited;
   }
 
-  Future<List<AppInfo>> loadInstalledApps() async {
+  Future loadInstalledApps() async {
     return FlutterDeviceApps.listApps(includeSystemApps: true, includeAppIcons: true);
   }
 
-  Future<void> openInstalledApp(String packageName) async {
+  Future openInstalledApp(String packageName) async {
     await FlutterDeviceApps.openApp(packageName);
   }
 
-  Future<bool> authenticateBiometric() async {
+  Future authenticateBiometric() async {
     try {
       final canCheck = await _localAuth.canCheckBiometrics;
       final isSupported = await _localAuth.isDeviceSupported();
@@ -46,7 +46,7 @@ class LauncherService {
     }
   }
 
-  Future<void> setFlashlight(bool enable) async {
+  Future setFlashlight(bool enable) async {
     try {
       if (enable) {
         await TorchLight.enableTorch();
@@ -56,25 +56,25 @@ class LauncherService {
     } catch (_) {}
   }
 
-  Future<double> getBrightness() async {
+  Future getBrightness() async {
     try {
-      return await ScreenBrightness.instance.system;
+      return await ScreenBrightness.instance.system.current;
     } catch (_) {
       return 0.7;
     }
   }
 
-  Future<void> setBrightness(double value) async {
+  Future setBrightness(double value) async {
     try {
-      await ScreenBrightness.instance.setScreenBrightness(value.clamp(0.0, 1.0));
+      await ScreenBrightness.instance.setSystemScreenBrightness(value.clamp(0.0, 1.0));
     } catch (_) {}
   }
 
-  Future<double> getVolume() async {
+  Future getVolume() async {
     return _cachedVolume;
   }
 
-  Future<void> setVolume(double value) async {
+  Future setVolume(double value) async {
     _cachedVolume = value.clamp(0.0, 1.0);
   }
 }
