@@ -1,0 +1,27 @@
+name: ios_launcher_pro
+description: "iOS Launcher Pro built with Flutter."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_svg: ^2.0.10+1
+  flutter_device_apps: ^2.2.0
+  permission_handler: ^11.3.1
+  torch_light: ^1.1.0
+  screen_brightness: ^1.0.1
+  local_auth: ^2.3.0
+  flutter_local_notifications: ^18.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
