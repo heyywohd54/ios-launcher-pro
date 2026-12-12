@@ -38,6 +38,16 @@ class _HomeScreenState extends State {
   String _searchQuery = '';
   bool _showSearch = false;
 
+  late LauncherService _service;
+  late String _wallpaperUrl;
+  late String _userName;
+  late String _pinCode;
+  late List _wallpapers;
+  late Function(String) _onNameChanged;
+  late Function(String) _onPinChanged;
+  late Function(String) _onWallpaperChanged;
+  late VoidCallback _onOpenControlCenter;
+
   static final List _systemApps = [
     {'name': 'Phone', 'icon': CupertinoIcons.phone_fill, 'color': Color(0xFF34C759)},
     {'name': 'Messages', 'icon': CupertinoIcons.chat_bubble_fill, 'color': Color(0xFF30D158)},
@@ -56,11 +66,36 @@ class _HomeScreenState extends State {
   @override
   void initState() {
     super.initState();
+    final dynamic w = widget;
+    _service = w.service;
+    _wallpaperUrl = w.wallpaperUrl;
+    _userName = w.userName;
+    _pinCode = w.pinCode;
+    _wallpapers = w.wallpapers;
+    _onNameChanged = w.onNameChanged;
+    _onPinChanged = w.onPinChanged;
+    _onWallpaperChanged = w.onWallpaperChanged;
+    _onOpenControlCenter = w.onOpenControlCenter;
     _loadApps();
   }
 
+  @override
+  void didUpdateWidget(covariant StatefulWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final dynamic w = widget;
+    _service = w.service;
+    _wallpaperUrl = w.wallpaperUrl;
+    _userName = w.userName;
+    _pinCode = w.pinCode;
+    _wallpapers = w.wallpapers;
+    _onNameChanged = w.onNameChanged;
+    _onPinChanged = w.onPinChanged;
+    _onWallpaperChanged = w.onWallpaperChanged;
+    _onOpenControlCenter = w.onOpenControlCenter;
+  }
+
   Future _loadApps() async {
-    final apps = await widget.service.loadInstalledApps();
+    final apps = await _service.loadInstalledApps();
     if (mounted) {
       setState(() => _installedApps = apps);
     }
@@ -72,13 +107,22 @@ class _HomeScreenState extends State {
         transitionDuration: const Duration(milliseconds: 280),
         pageBuilder: (_, __, ___) => SystemAppDetailScreen(
           appName: name,
-          currentUserName: widget.userName,
-          currentPin: widget.pinCode,
-          wallpapers: widget.wallpapers,
-          selectedWallpaper: widget.wallpaperUrl,
-          onNameChanged: widget.onNameChanged,
-          onPinChanged: widget.onPinChanged,
-          onWallpaperChanged: widget.onWallpaperChanged,
+          currentUserName: _userName,
+          currentPin: _pinCode,
+          wallpapers: _wallpapers,
+          selectedWallpaper: _wallpaperUrl,
+          onNameChanged: (val) {
+            _userName = val;
+            _onNameChanged(val);
+          },
+          onPinChanged: (val) {
+            _pinCode = val;
+            _onPinChanged(val);
+          },
+          onWallpaperChanged: (val) {
+            setState(() => _wallpaperUrl = val);
+            _onWallpaperChanged(val);
+          },
         ),
         transitionsBuilder: (_, anim, __, child) {
           return ScaleTransition(
@@ -104,7 +148,7 @@ class _HomeScreenState extends State {
         onVerticalDragEnd: (details) {
           final v = details.primaryVelocity ?? 0;
           if (v > 450) {
-            widget.onOpenControlCenter();
+            _onOpenControlCenter();
           } else if (v < -350) {
             setState(() => _showSearch = !_showSearch);
           }
@@ -113,7 +157,7 @@ class _HomeScreenState extends State {
           fit: StackFit.expand,
           children: [
             Image.network(
-              widget.wallpaperUrl,
+              _wallpaperUrl,
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(color: const Color(0xFF1C2541)),
             ),
@@ -203,7 +247,7 @@ class _HomeScreenState extends State {
         final pkg = (app.packageName ?? '').toString();
         final title = (app.appName ?? (pkg.isNotEmpty ? pkg : 'App')).toString();
         return GestureDetector(
-          onTap: () => widget.service.openInstalledApp(pkg),
+          onTap: () => _service.openInstalledApp(pkg),
           child: Column(
             children: [
               Container(
