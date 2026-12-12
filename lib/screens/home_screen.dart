@@ -39,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String _searchQuery = '';
   bool _showSearch = false;
 
-  static const List> _systemApps = [
+  static final List _systemApps = [
     {'name': 'Phone', 'icon': CupertinoIcons.phone_fill, 'color': Color(0xFF34C759)},
     {'name': 'Messages', 'icon': CupertinoIcons.chat_bubble_fill, 'color': Color(0xFF30D158)},
     {'name': 'Safari', 'icon': CupertinoIcons.compass_fill, 'color': Color(0xFF007AFF)},
