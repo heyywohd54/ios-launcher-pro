@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_device_apps/flutter_device_apps.dart';
 import '../services/launcher_service.dart';
 import '../theme/ios_theme.dart';
 import '../widgets/dynamic_island.dart';
@@ -11,10 +10,10 @@ class HomeScreen extends StatefulWidget {
   final String wallpaperUrl;
   final String userName;
   final String pinCode;
-  final List<String> wallpapers;
-  final ValueChanged<String> onNameChanged;
-  final ValueChanged<String> onPinChanged;
-  final ValueChanged<String> onWallpaperChanged;
+  final List wallpapers;
+  final Function(String) onNameChanged;
+  final Function(String) onPinChanged;
+  final Function(String) onWallpaperChanged;
   final VoidCallback onOpenControlCenter;
 
   const HomeScreen({
@@ -31,11 +30,11 @@ class HomeScreen extends StatefulWidget {
   });
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  List<AppInfo> _installedApps = [];
+class _HomeScreenState extends State {
+  List _installedApps = [];
   String _searchQuery = '';
   bool _showSearch = false;
 
@@ -60,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadApps();
   }
 
-  Future<void> _loadApps() async {
+  Future _loadApps() async {
     final apps = await widget.service.loadInstalledApps();
     if (mounted) {
       setState(() => _installedApps = apps);
@@ -83,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         transitionsBuilder: (_, anim, __, child) {
           return ScaleTransition(
-            scale: Tween<double>(begin: 0.9, end: 1.0).animate(
+            scale: Tween(begin: 0.9, end: 1.0).animate(
               CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
             ),
             child: FadeTransition(opacity: anim, child: child),
@@ -95,9 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredInstalled = _installedApps
-        .where((a) => a.name.toLowerCase().contains(_searchQuery.toLowerCase()))
-        .toList();
+    final filteredInstalled = _installedApps.where((a) {
+      final title = (a.appName ?? a.packageName ?? '').toString().toLowerCase();
+      return title.contains(_searchQuery.toLowerCase());
+    }).toList();
 
     return Scaffold(
       body: GestureDetector(
@@ -188,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildInstalledAppsPage(List<AppInfo> apps) {
+  Widget _buildInstalledAppsPage(List apps) {
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
       itemCount: apps.length,
@@ -200,24 +200,24 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       itemBuilder: (_, index) {
         final app = apps[index];
+        final pkg = (app.packageName ?? '').toString();
+        final title = (app.appName ?? (pkg.isNotEmpty ? pkg : 'App')).toString();
         return GestureDetector(
-          onTap: () => widget.service.openInstalledApp(app.packageName),
+          onTap: () => widget.service.openInstalledApp(pkg),
           child: Column(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: app.icon != null
-                    ? Image.memory(app.icon!, width: 60, height: 60, fit: BoxFit.cover)
-                    : Container(
-                        width: 60,
-                        height: 60,
-                        color: IOSColors.blue,
-                        child: const Icon(CupertinoIcons.app, color: IOSColors.white),
-                      ),
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: IOSColors.blue,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(CupertinoIcons.app_fill, color: IOSColors.white, size: 30),
               ),
               const SizedBox(height: 6),
               Text(
-                app.name,
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: IOSColors.white, fontSize: 12, fontWeight: FontWeight.w500),
